@@ -1,10 +1,8 @@
-const { ethers } = require("ethers");
+const { ethers } = require("ethers-v5");
 const { Presets, Client } = require("userop");
 
 // rpcUrl = https://goerli.base.org	
 const rpcUrl = "https://public.stackup.sh/api/v1/node/ethereum-goerli";
-// const paymasterUrl =
-//   "https://api.stackup.sh/v1/paymaster/27329782ead57a4a9422d47ba10767e5184dbc5d253970fcd797e5376988f12b";
 // const paymasterUrl =
 //   "";
 
@@ -78,8 +76,8 @@ async function main() {
   //       };
 
   // Initialize the account
-  const signingKey =
-    "0x4337433743374337433743374337433743374337433743374337433743374337";
+  const signingKey = process.env.AA_PRIVATE_KEY;
+  if (!signingKey) throw new Error("Set AA_PRIVATE_KEY.");
   const signer = new ethers.Wallet(signingKey);
   var builder = await Presets.Builder.SimpleAccount.init(signer, rpcUrl); //, opts);
   builder = builder.useMiddleware(payMiddleware);

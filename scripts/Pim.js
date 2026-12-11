@@ -1,5 +1,15 @@
-const rpcUrl = "https://goerli.infura.io/v3/9aa3d95b3bc440fa88ea12eaa4456161	";
-const ethers = require("ethers");
+const {
+  AA_PRIVATE_KEY: privateKey,
+  PIMLICO_RPC_URL: rpcUrl,
+  PIMLICO_BUNDLER_URL: bundlerUrl,
+  PIMLICO_PAYMASTER_URL: paymasterUrl,
+} = process.env;
+
+if (!privateKey || !rpcUrl || !bundlerUrl || !paymasterUrl) {
+  throw new Error("Set AA_PRIVATE_KEY, PIMLICO_RPC_URL, PIMLICO_BUNDLER_URL, and PIMLICO_PAYMASTER_URL.");
+}
+
+const ethers = require("ethers-v5");
 const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
 const { createPublicClient, http } = require("viem"); // Replace 'some-library' with the actual library you are using
 const {
@@ -22,15 +32,13 @@ async function main() {
   });
 
   const paymasterClient = createPimlicoPaymasterClient({
-    transport: http(
-      "https://api.pimlico.io/v2/goerli/rpc?apikey=f9dae1b5-1aea-471d-a6c1-18c0f20398b0"
-    ),
+    transport: http(paymasterUrl),
   });
 
   // You may need to replace 'some-library' with the actual library you are using for createPublicClient, createPimlicoPaymasterClient, and http.
 
   // const safeAccount = await privateKeyToSafeSmartAccount(publicClient, {
-  //   privateKey: "0x4337433743374337433743374337433743374337433743374337433743374337",
+  //   privateKey,
   //   safeVersion: "1.4.1",
   //   entryPoint: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789", // global entrypoint
   //   saltNonce: 0n, // optional
@@ -51,9 +59,7 @@ async function main() {
 
   // console.log(safeAccount);
   const bundlerClient = createPimlicoBundlerClient({
-    transport: http(
-      "https://api.pimlico.io/v1/goerli/rpc?apikey=f9dae1b5-1aea-471d-a6c1-18c0f20398b0"
-    ),
+    transport: http(bundlerUrl),
   });
 
   const gasPrices = await bundlerClient.getUserOperationGasPrice();
@@ -61,21 +67,17 @@ async function main() {
   console.log("creating account client");
 
   //   const safeAccount = await privateKeyToSafeSmartAccount(publicClient, {
-  //     privateKey:
-  //       "0x4337433743374337433743374337433743374337433743374337433743374337",
+  //   privateKey,
   //     safeVersion: "1.4.1",
   //     entryPoint: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789", // global entrypoint
   //     saltNonce: 0n, // optional
   //   });
-  const privateKey =
-    "0x4337433743374337433743374337433743374337433743374337433743374337";
   const signer = new ethers.Wallet(privateKey, provider);
 
-  console.log("creating safe account with", signer);
+  console.log("Creating Safe account");
   console.log("PublicKey", );
   //   const safeAccount = await privateKeyToSafeSmartAccount(publicClient, {
-  //     privateKey:
-  //       "0x4337433743374337433743374337433743374337433743374337433743374337",
+  //   privateKey,
   //     safeVersion: "1.4.1",
   //     entryPoint: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789", // global entrypoint
   //     saltNonce: 0n, // optional
@@ -107,9 +109,7 @@ async function main() {
   const smartAccountClient = createSmartAccountClient({
     account: safeAccount,
     chain: "goerli",
-    transport: http(
-      "https://api.pimlico.io/v1/goerli/rpc?apikey=f9dae1b5-1aea-471d-a6c1-18c0f20398b0"
-    ),
+    transport: http(bundlerUrl),
     sponsorUserOperation: paymasterClient.sponsorUserOperation, // optional
   });
   console.log("smartAccountClient created Succesfully");
